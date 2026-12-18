@@ -1,5 +1,7 @@
 import json
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -15,6 +17,21 @@ from one_c_config import read_settings
 class PublicDemoTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(TemporaryDirectory()))
+
+    def test_site_contains_only_the_rendered_preview_and_its_linked_workbook(self):
+        source = Path(__file__).resolve().parents[1]
+        subprocess.run([sys.executable, source / "demo.py", "--site", "site"], cwd=self.root, check=True)
+        site = self.root / "site"
+        self.assertEqual({path.name for path in site.iterdir()}, {"index.html", "demo.xlsx"})
+        page = (site / "index.html").read_text("utf-8")
+        self.assertNotIn("{{", page)
+        self.assertIn('href="demo.xlsx" download', page)
+        self.assertIn("Content-Security-Policy", page)
+        book = load_workbook(site / "demo.xlsx", read_only=True)
+        try:
+            self.assertEqual(book.active["J8"].value, "Расхождение")
+        finally:
+            book.close()
 
     def test_published_workbook_contains_only_generated_demo_content(self):
         sample = Path(__file__).resolve().parents[1] / "docs" / "demo.xlsx"

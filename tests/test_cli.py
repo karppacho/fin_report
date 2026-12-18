@@ -19,6 +19,7 @@ from uuid import uuid4
 
 from openpyxl import load_workbook
 
+from chrome_support import requires_chrome
 from open_1c import (
     EXPORT_SOURCE, HOST_PREFIX, ONE_C_URL, browser_directory, collect_period, export_in_background, generate_period,
     main, needs_login, publish_reports, report_page, report_period_label, request_existing_host, single_browser_run,
@@ -327,7 +328,7 @@ class DeliveryTests(unittest.TestCase):
     def test_login_overlay_on_workspace_waits_for_user_and_ignores_foreign_frame(self):
         main_frame, overlay, other_site = Mock(), Mock(), Mock()
         main_frame.url = overlay.url = ONE_C_URL
-        other_site.url = "https://example.org/login"
+        other_site.url = "https://example.invalid/login"
         page = Mock(url=ONE_C_URL, frames=[main_frame, other_site, overlay])
         main_frame.locator.side_effect = lambda selector: Mock(count=lambda: int("themesCell" in selector))
         password = Mock()
@@ -504,6 +505,7 @@ class DeliveryTests(unittest.TestCase):
             pass
 
     @unittest.skipUnless(os.name == "nt", "Windows Chrome")
+    @requires_chrome(isolated=True)
     def test_finance_uses_its_own_session_while_vehicle_export_is_busy(self):
         import _winapi
 
@@ -590,7 +592,7 @@ def launch_fixture(browser, profile, **settings):
             html = alpha_body
         elif matches_database(url, GAMMA_URL):
             html = gamma_body
-        elif url == "https://work.invalid/draft":
+        elif url == "https://work.test/draft":
             html = draft
         else:
             route.abort()
@@ -615,7 +617,7 @@ def launch_fixture(browser, profile, **settings):
         tab.on("console", tick)
     context.on("page", watch)
     watch(page)
-    page.goto("https://work.invalid/draft")
+    page.goto("https://work.test/draft")
     page.locator("#draft").fill("unsaved draft")
     return context
 
@@ -683,7 +685,7 @@ def export_period(page, first, last, directory):
         assert set(page.evaluate("window.qiwiSelected")) == {"Аренда 1", "Аренда 2", "Выкуп", "Выкуп 2", "Аренда 3", "Аренда 4"}
     (Path(__file__).parent / "edition").write_text("revision-1", encoding="utf-8")
     (Path(__file__).parent / "tab").write_text(page.evaluate("window.sessionProof ||= crypto.randomUUID()"), encoding="utf-8")
-    other = next(tab for tab in page.context.pages if tab.url == "https://work.invalid/draft")
+    other = next(tab for tab in page.context.pages if tab.url == "https://work.test/draft")
     assert other.locator("#draft").input_value() == "unsaved draft"
     return result
 

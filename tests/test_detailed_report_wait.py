@@ -5,6 +5,7 @@ from playwright.sync_api import sync_playwright
 
 import one_c_exports as web
 import qiwi_export
+from chrome_support import requires_chrome
 
 
 def row(*values):
@@ -17,16 +18,14 @@ QIWI = row("Комиссия", "К<br>выплате")
 MONEY = row("Кошелёк", "3 200,00", "25,18")
 
 
+@requires_chrome()
 class DetailedReportWait(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.playwright = sync_playwright().start()
+        cls.addClassCleanup(cls.playwright.stop)
         cls.browser = cls.playwright.chromium.launch(channel="chrome", headless=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.playwright.stop()
+        cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
         self.page = self.browser.new_page()

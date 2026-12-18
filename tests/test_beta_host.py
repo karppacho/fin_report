@@ -9,6 +9,7 @@ from unittest.mock import Mock, call, patch
 
 from playwright.sync_api import sync_playwright
 
+from chrome_support import requires_chrome
 from one_c_exports import BETA_URL, GAMMA_URL, ALPHA_URL
 from open_1c import (HOST_PREFIX, browser_directory, export_in_background, launch_report_browser, report_page, request_existing_host,
                      run_window_job, show_for_input)
@@ -120,8 +121,9 @@ class BetaHostTests(unittest.TestCase):
         download.assert_not_called()
 
     @unittest.skipUnless(os.name == "nt", "Windows Chrome")
+    @requires_chrome(isolated=True)
     def test_open_only_reuses_three_tabs_in_one_chrome_window_across_login_orders(self):
-        draft_url = "https://work.invalid/unsaved"
+        draft_url = "https://work.test/unsaved"
         databases = (ALPHA_URL, BETA_URL, GAMMA_URL)
         for offset in range(len(databases)):
             order = databases[offset:] + databases[:offset]
@@ -201,6 +203,7 @@ class BetaHostTests(unittest.TestCase):
                 download.assert_not_called()
 
     @unittest.skipUnless(os.name == "nt", "Windows Chrome")
+    @requires_chrome(isolated=True)
     def test_open_only_retries_unavailable_gamma_without_reopening_other_tabs(self):
         with isolated_chrome() as (context, root), patch("open_1c.needs_login") as login, \
                 patch("open_1c.download_period") as download:
@@ -275,7 +278,7 @@ class BetaHostTests(unittest.TestCase):
     def test_beta_recovery_does_not_navigate_alpha_or_neighbouring_tabs(self):
         alpha = Mock(url=ALPHA_URL)
         unrelated = Mock(url="about:blank")
-        previous = Mock(url="https://work.invalid/unsaved")
+        previous = Mock(url="https://work.test/unsaved")
         similar_url = Mock(url=BETA_URL.rstrip("/") + "-test/")
         context = Mock(pages=[alpha, unrelated, previous, similar_url])
         selected = report_page(context, previous, database_url=BETA_URL)

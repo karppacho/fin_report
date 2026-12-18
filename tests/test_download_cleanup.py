@@ -8,8 +8,10 @@ from unittest.mock import patch
 from playwright.sync_api import Download, Error as BrowserError, sync_playwright
 
 import one_c_exports as exports
+from chrome_support import requires_chrome
 
 
+@requires_chrome()
 class BrowserDownloadCleanup(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

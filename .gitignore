@@ -10,6 +10,7 @@
 !/report_ui/*.py
 !/tests/
 !/tests/test_*.py
+!/tests/chrome_support.py
 !/docs/
 !/docs/*.md
 !/docs/adr/

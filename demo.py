@@ -4,10 +4,12 @@
 # ///
 """Сформировать отчёт из пяти вымышленных выгрузок без открытия браузера."""
 
+import argparse
 import json
 import os
 from datetime import date
 from pathlib import Path
+from shutil import copyfile
 from tempfile import TemporaryDirectory
 from urllib.parse import quote
 
@@ -88,7 +90,8 @@ def generate_demo(output: Path) -> Path:
             topups_path=sources / "topups.xlsx", qiwi_path=sources / "qiwi.xlsx",
             receipts_path=sources / "receipts.xlsx",
         )
-        return next(directory.glob("*.xlsx"))
+        report, = directory.glob("*.xlsx")
+        return report
 
 
 def write_preview(path: Path) -> Path:
@@ -110,8 +113,24 @@ def write_preview(path: Path) -> Path:
     return preview
 
 
+def build_site(site: Path) -> Path:
+    """Собрать только свежую демо-книгу и её предпросмотр для GitHub Pages."""
+    with TemporaryDirectory() as folder:
+        report = generate_demo(Path(folder))
+        site.mkdir(parents=True, exist_ok=True)
+        book = copyfile(report, site / "demo.xlsx")
+        # Имя в ссылке определяется по пути скопированной книги.
+        return write_preview(book)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, metavar="DIR", help="папка для index.html и demo.xlsx")
+    args = parser.parse_args()
     os.environ["FIN_REPORT_DEMO"] = "1"
-    report = generate_demo(Path("demo-output"))
-    print(report)
-    print(write_preview(report))
+    if args.site is not None:
+        print(build_site(args.site))
+    else:
+        report = generate_demo(Path("demo-output"))
+        print(report)
+        print(write_preview(report))

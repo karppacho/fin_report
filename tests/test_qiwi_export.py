@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 
 import one_c_exports as web
 import qiwi_export as qiwi
+from chrome_support import requires_chrome
 from payout_sources import GAMMA_QIWI_DEPARTMENTS
 
 
@@ -223,16 +224,14 @@ installQiwi();
 """
 
 
+@requires_chrome()
 class QiwiExport(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.driver = sync_playwright().start()
+        cls.addClassCleanup(cls.driver.stop)
         cls.browser = cls.driver.chromium.launch(channel="chrome", headless=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.driver.stop()
+        cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
         self.context = self.browser.new_context(accept_downloads=True)

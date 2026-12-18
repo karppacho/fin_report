@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 from openpyxl import load_workbook
 
 import receipts_export as receipts
+from chrome_support import requires_chrome
 from payout_sources import read_insurance_payout
 
 
@@ -93,18 +94,16 @@ def with_receipts_fixture(html):
     </script>""".replace("MARKUP", json.dumps(markup)).replace("LOGIC", json.dumps(script))
 
 
+@requires_chrome()
 class ReceiptExports(unittest.TestCase):
     first, last = date(2026, 10, 2), date(2026, 10, 10)
 
     @classmethod
     def setUpClass(cls):
         cls.driver = sync_playwright().start()
+        cls.addClassCleanup(cls.driver.stop)
         cls.browser = cls.driver.chromium.launch(channel="chrome", headless=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.driver.stop()
+        cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
         self.context = self.browser.new_context(accept_downloads=True)

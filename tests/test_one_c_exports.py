@@ -17,6 +17,7 @@ import one_c_exports as exports
 import qiwi_export
 import receipts_export
 import report_amounts
+from chrome_support import requires_chrome
 from one_c_config import ORIGIN, read_origin
 from payout_sources import GAMMA_QIWI_DEPARTMENTS, read_driver_payout
 from test_qiwi_export import GAMMA_QIWI_ROWS, QIWI_ROWS, QIWI_SCRIPT
@@ -251,7 +252,7 @@ class DatabaseUrls(unittest.TestCase):
             self.assertEqual(read_origin(path), "https://one-c.example.invalid:8443")
             path.write_text("https://server.example.test:8443/\n", encoding="utf-8-sig")
             self.assertEqual(read_origin(path), "https://server.example.test:8443")
-            for bad in ("http://server.test", "https://user@server.test", "https://server.test/db",
+            for bad in ("http://server.test", "https://user@example.test", "https://server.test/db",
                         "https://server.test?key=value", "https://server.test:99999", ""):
                 path.write_text(bad, encoding="utf-8")
                 with self.subTest(bad=bad), self.assertRaises(ValueError):
@@ -274,16 +275,14 @@ class DatabaseUrls(unittest.TestCase):
                 self.assertFalse(exports.matches_database(url, exports.BETA_URL))
 
 
+@requires_chrome()
 class WebExports(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.driver = sync_playwright().start()
+        cls.addClassCleanup(cls.driver.stop)
         cls.browser = cls.driver.chromium.launch(channel="chrome", headless=True)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.driver.stop()
+        cls.addClassCleanup(cls.browser.close)
 
     def setUp(self):
         self.context = self.browser.new_context(accept_downloads=True)
