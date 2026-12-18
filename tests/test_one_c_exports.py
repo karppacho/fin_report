@@ -791,8 +791,9 @@ class WebExports(unittest.TestCase):
         })""")
         other.bring_to_front()
 
-        with patch.object(exports, "_ACTION", 1_500):
-            cash = exports._cash(self.page, self.page.main_frame, self.directory, date(2026, 10, 1), date(2026, 10, 31))
+        # Фоновая вкладка может получить следующий кадр с задержкой.
+        # Здесь проверяется выбор вкладки, поэтому используется штатное время ожидания.
+        cash = exports._cash(self.page, self.page.main_frame, self.directory, date(2026, 10, 1), date(2026, 10, 31))
 
         self.assertEqual(list(self.directory.iterdir()), [cash])
         self.assertEqual(cash.suffix, ".xlsx")
