@@ -1,0 +1,36 @@
+# Разрешены только исходники, документация и сценарии проверок.
+*
+!/.gitignore
+!/README.md
+!/Start_1C.cmd
+!/demo.html
+!/existing_chrome.ps1
+!/*.py
+!/report_ui/
+!/report_ui/*.py
+!/tests/
+!/tests/test_*.py
+!/docs/
+!/docs/*.md
+!/docs/adr/
+!/docs/adr/*.md
+!/docs/demo.png
+!/.github/
+!/.github/workflows/
+!/.github/workflows/ci.yml
+
+# Local configuration must stay private even if stored as Python.
+*.local.py
+*_local.py
+secrets.py
+.env*
+one_c_origin.txt
+one_c_local.json
+*.xlsx
+!/docs/demo.xlsx
+*.xls
+*.csv
+*.log
+*.exe
+*.pem
+*.key
