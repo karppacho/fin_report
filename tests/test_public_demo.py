@@ -42,6 +42,9 @@ class PublicDemoTests(unittest.TestCase):
                 if name == "docProps/core.xml":
                     timestamp = rb"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"
                     actual, expected = (re.sub(timestamp, b"", data) for data in (actual, expected))
+                if name.startswith("xl/worksheets/") and name.endswith(".xml"):
+                    # Переносы в заголовках листов записываются как CRLF на Windows и LF на Linux.
+                    actual, expected = (data.replace(b"\r\n", b"\n") for data in (actual, expected))
                 # Не выводить содержимое чужой книги в журнал CI при несовпадении.
                 self.assertTrue(actual == expected, f"Демо-книга отличается от сгенерированной в {name}")
 
